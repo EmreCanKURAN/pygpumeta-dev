@@ -78,6 +78,29 @@ result = minimize(
 print(result.values, result.feasible)
 ```
 
+## Plotting
+
+Plotting is optional and needs matplotlib:
+
+```
+pip install "pygpumeta[viz]"
+```
+
+```python
+import pygpumeta
+from pygpumeta import viz
+
+runs = [pygpumeta.minimize("rastrigin", dim=30, seed=s) for s in range(10)]
+fig, ax = viz.plot_convergence({"GWO": runs}, log_scale=True)
+fig.savefig("convergence.pdf")
+```
+
+A list of runs is drawn as the median with the range between the quartiles.
+`viz.plot_comparison` draws box plots of the final values and
+`viz.plot_swarm_2d` the contours of a two-dimensional objective with the
+population on it. Each function takes an optional `ax`, returns `(fig, ax)`
+and leaves showing or saving the figure to you.
+
 ## Documentation
 
 - [Which objective mode should I use?](https://github.com/EmreCanKURAN/pygpumeta-dev/blob/main/docs/objective_modes.md), with
@@ -100,7 +123,7 @@ hypothesis, pytest-cov), which a plain `pip install -e .` leaves out:
 
 ```
 pip install -e ".[test]"
-pip install scipy scikit-learn    # optional: the tests of the examples
+pip install scipy scikit-learn matplotlib    # optional: tests of the examples and plots
 ```
 
 ```

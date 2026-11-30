@@ -31,6 +31,7 @@ def minimize(
     max_time: float | None = None,
     callback: Callable[[Optimizer], bool | None] | None = None,
     history_every: int = 1,
+    record_trajectory: bool = False,
     options: Mapping[str, Any] | None = None,
 ) -> OptimizeResult:
     """Minimise an objective over a box with a GPU metaheuristic.
@@ -103,6 +104,10 @@ def minimize(
     history_every : int, default 1
         Interval at which the best value is recorded and the stopping rules
         are evaluated.
+    record_trajectory : bool, default False
+        Also keep the positions of the whole population at every record, in
+        ``OptimizeResult.trajectory``. Meant for plots of small
+        two-dimensional problems; each record waits for the device.
     options : mapping, optional
         Parameters of the algorithm, for example ``{"limit": 200}`` for ABC
         or ``{"evaluation": "separated"}`` for ABC and HHO.
@@ -133,6 +138,7 @@ def minimize(
             selection=selection,
             seed=seed,
             history_every=history_every,
+            record_trajectory=record_trajectory,
             mode=mode,
             vectorized=vectorized,
             constraints=constraints,

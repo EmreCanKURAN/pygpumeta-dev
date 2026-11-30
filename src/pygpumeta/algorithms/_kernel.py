@@ -104,6 +104,10 @@ class KernelOptimizer(Optimizer):
     def _best_position(self) -> NDArray[np.float64]:
         return np.asarray(self._device().best_pos.get(), dtype=np.float64)
 
+    def _positions(self) -> NDArray[np.float64]:
+        flat = np.asarray(self._device().pop.get(), dtype=np.float64)
+        return flat.reshape(self._ps, self._problem.dim)
+
     def _history_scores(self) -> NDArray[np.float64]:
         dev = self._device()
         return np.asarray(dev.history.get()[: dev.history_count], dtype=np.float64)

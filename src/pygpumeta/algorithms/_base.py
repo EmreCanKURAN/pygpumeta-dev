@@ -58,6 +58,12 @@ class Optimizer(abc.ABC):
     history_every : int, default 1
         Interval, in iterations, at which the best value is recorded and at
         which :meth:`run` evaluates its stopping rules.
+    record_trajectory : bool, default False
+        Also keep the positions of the whole population every time the best
+        value is recorded, for plots of the search in two dimensions. Each
+        record copies the population to the host, which waits for the
+        device, and the result holds ``pop_size * dim`` numbers per record;
+        leave it off for timing runs and large problems.
     mode : {"auto", "gpu", "host"}, default "auto"
         Where a callable objective runs: ``"gpu"`` (also chosen by
         ``"auto"``) on CuPy arrays on the device, ``"host"`` on NumPy arrays
@@ -108,6 +114,7 @@ class Optimizer(abc.ABC):
         selection: Any = "auto",
         seed: int = 0,
         history_every: int = 1,
+        record_trajectory: bool = False,
         mode: str = "auto",
         vectorized: bool = True,
         constraints: Any = (),
@@ -137,6 +144,10 @@ class Optimizer(abc.ABC):
         self._selection = _selection.resolve(selection, self._default_selection)
         self._seed = _problem.check_run_seed(seed)
         self._history_every = _problem.check_count(history_every, "history_every", 1)
+        if not isinstance(record_trajectory, bool):
+            raise TypeError(f"record_trajectory must be True or False, got {record_trajectory!r}")
+        self._record_trajectory = record_trajectory
+        self._trajectory: list[NDArray[np.float64]] = []
         self._constants = _constants
         self._iteration = 0
         self._rows_evaluated = 0
@@ -215,6 +226,8 @@ class Optimizer(abc.ABC):
         self._advance(self._iteration)
         if self._iteration % self._history_every == 0:
             self._record()
+            if self._record_trajectory:
+                self._snapshot()
         self._iteration += 1
         self._elapsed += time.perf_counter() - start
         if self._iteration == self._max_iter:
@@ -312,6 +325,8 @@ class Optimizer(abc.ABC):
             constraint_violation=violation,
             feasible=violation == 0.0,
             values=self._problem.values(x),
+            history_every=self._history_every,
+            trajectory=np.stack(self._trajectory) if self._trajectory else None,
         )
 
     def _ensure_started(self) -> None:
@@ -324,6 +339,8 @@ class Optimizer(abc.ABC):
         start = time.perf_counter()
         self._end()
         self._record()
+        if self._record_trajectory:
+            self._snapshot()
         self._wait()
         self._elapsed += time.perf_counter() - start
         self._termination = reason
@@ -344,6 +361,21 @@ class Optimizer(abc.ABC):
     @abc.abstractmethod
     def _record(self) -> None:
         """Append the best value so far to the history."""
+
+    @abc.abstractmethod
+    def _positions(self) -> NDArray[np.float64]:
+        """Return the current population on the host, shape ``(pop_size, dim)``."""
+
+    def _snapshot(self) -> None:
+        """Keep the population as the objective sees it: inside the bounds, decoded."""
+        p = self._problem
+        positions = np.clip(self._positions(), p.lower, p.upper)
+        if p.discrete_index.size:
+            columns = p.discrete_index
+            positions[:, columns] = np.clip(
+                np.rint(positions[:, columns]), p.discrete_low, p.discrete_high
+            )
+        self._trajectory.append(positions)
 
     @abc.abstractmethod
     def _wait(self) -> None:

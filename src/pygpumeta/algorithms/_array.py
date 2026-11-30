@@ -64,7 +64,8 @@ class ArrayOptimizer(Optimizer):
     """Base class of the optimizers written with array operations.
 
     A subclass implements :meth:`_initialise` and :meth:`_iterate` with the
-    helpers below. ``self._xp`` is the array module (``cupy`` or ``numpy``),
+    helpers below and keeps its population in ``self._x``, an array of shape
+    ``(pop_size, dim)``. ``self._xp`` is the array module (``cupy`` or ``numpy``),
     ``self._rng`` a seeded ``RandomState`` of that module, and
     ``self._lower`` and ``self._upper`` the bounds as arrays.
 
@@ -80,6 +81,7 @@ class ArrayOptimizer(Optimizer):
     _min_pop_size: ClassVar[int] = 2
     _best: Any
     _best_pos: Any
+    _x: Any
 
     def __init__(self, objective: Any, bounds: Any = None, **common: Any) -> None:
         super().__init__(objective, bounds, **common)
@@ -188,6 +190,9 @@ class ArrayOptimizer(Optimizer):
 
     def _best_position(self) -> NDArray[np.float64]:
         return self._to_host(self._best_pos)
+
+    def _positions(self) -> NDArray[np.float64]:
+        return self._to_host(self._x)
 
     def _history_scores(self) -> NDArray[np.float64]:
         return self._to_host(self._history[: self._history_count])

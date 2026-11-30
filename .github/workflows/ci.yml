@@ -35,7 +35,7 @@ jobs:
       # PyCUDA has no wheels and cannot be built without the CUDA toolkit,
       # so the package itself is installed without its dependencies.
       - run: pip install --no-deps -e .
-      - run: pip install numpy pytest pytest-cov hypothesis scipy scikit-learn
+      - run: pip install numpy pytest pytest-cov hypothesis scipy scikit-learn matplotlib
       - run: python -m pytest -m "not gpu" --cov=pygpumeta --cov-report=term-missing
 
   test-with-gpu-libraries-importable:
@@ -50,7 +50,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --no-deps -e .
-      - run: pip install numpy pytest hypothesis scipy scikit-learn
+      - run: pip install numpy pytest hypothesis scipy scikit-learn matplotlib
       - run: python -m pytest
         env:
           PYTHONPATH: tests/stubs

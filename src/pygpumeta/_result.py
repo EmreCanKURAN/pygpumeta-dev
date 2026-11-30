@@ -60,6 +60,13 @@ class OptimizeResult:
     values : tuple
         ``x`` as Python values: floats, ints for integer variables and the
         chosen entry for categorical variables.
+    history_every : int
+        Interval, in iterations, between the entries of ``history``.
+    trajectory : numpy.ndarray or None
+        Positions of the whole population at every entry of ``history``,
+        shape ``(len(history), pop_size, dim)``, inside the bounds and with
+        integer and categorical variables decoded. None unless the run was
+        started with ``record_trajectory=True``.
 
     Notes
     -----
@@ -83,11 +90,42 @@ class OptimizeResult:
     constraint_violation: float = 0.0
     feasible: bool = True
     values: tuple[Any, ...] = ()
+    history_every: int = 1
+    trajectory: NDArray[np.float64] | None = None
 
     @property
     def message(self) -> str:
         """Human-readable reason for the end of the run."""
         return self.termination.value
+
+    @property
+    def history_iterations(self) -> NDArray[np.int64]:
+        """Iteration at which each entry of ``history`` was recorded.
+
+        Entries are taken at iterations 0, ``history_every``,
+        ``2 * history_every`` and so on; a finished run adds one entry for
+        its final state, at ``nit``.
+        """
+        iterations = np.arange(len(self.history), dtype=np.int64) * self.history_every
+        if len(iterations) and self.termination is not TerminationReason.IN_PROGRESS:
+            iterations[-1] = self.nit
+        return iterations
+
+    def plot_convergence(self, **kwargs: Any) -> tuple[Any, Any]:
+        """Plot the convergence history of this run.
+
+        A shorthand for :func:`pygpumeta.viz.plot_convergence`, which
+        documents the keyword arguments. Needs matplotlib, installed with
+        ``pip install "pygpumeta[viz]"``.
+
+        Returns
+        -------
+        fig : matplotlib.figure.Figure
+        ax : matplotlib.axes.Axes
+        """
+        from pygpumeta.viz import plot_convergence
+
+        return plot_convergence(self, **kwargs)
 
     def __repr__(self) -> str:
         return (

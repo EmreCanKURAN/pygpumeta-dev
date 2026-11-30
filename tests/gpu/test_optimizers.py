@@ -244,3 +244,23 @@ def test_doctor_reports_a_working_installation():
     print("\n".join(lines))
     assert code == 0 and not [line for line in lines if line.startswith("[FAIL]")]
     assert any("Optimisation run (compiled kernels)" in line and "[ ok ]" in line for line in lines)
+
+
+@pytest.mark.parametrize("alg", [*CLASSES, "PSO", "DE"])
+def test_trajectory_recording_does_not_change_the_run(alg):
+    common = {
+        "dim": 2, "algorithm": alg.lower(), "pop_size": 100, "max_iter": 30, "seed": 3,
+        "history_every": 5,
+    }  # fmt: skip
+    plain = pygpumeta.minimize("rastrigin", **common)
+    recorded = pygpumeta.minimize("rastrigin", record_trajectory=True, **common)
+    assert plain.trajectory is None
+    assert recorded.fun == plain.fun and np.array_equal(recorded.history, plain.history)
+    assert recorded.trajectory.shape == (len(recorded.history), 100, 2)
+    lo, hi = benchmarks.info("rastrigin").bounds
+    assert (recorded.trajectory >= lo).all() and (recorded.trajectory <= hi).all()
+    assert recorded.history_iterations.tolist() == [0, 5, 10, 15, 20, 25, 30]
+    # The final record is the evaluated final population, so the best value
+    # of the run is at most the best value among its positions.
+    final = benchmarks.evaluate("rastrigin", recorded.trajectory[-1])
+    assert recorded.fun <= final.min() + 1e-9
