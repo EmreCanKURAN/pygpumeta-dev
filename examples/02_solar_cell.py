@@ -7,7 +7,7 @@ The current of a solar cell at voltage V is modelled as
 The five parameters (photocurrent Iph, saturation current I0, series and
 shunt resistance Rs and Rsh, ideality factor n) are fitted to the 26
 measured points of the 57 mm RTC France silicon cell at 33 degrees Celsius
-(Easwarakhantan et al., Int. J. Solar Energy 4, 1986) by minimising the
+(Easwarakhanthan et al., Int. J. Solar Energy 4, 1986) by minimising the
 root mean square error of the current.
 
 Reference: the lowest root mean square error reported for this data set
