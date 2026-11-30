@@ -59,8 +59,9 @@ class Optimizer(abc.ABC):
         Interval, in iterations, at which the best value is recorded and at
         which :meth:`run` evaluates its stopping rules.
     record_trajectory : bool, default False
-        Also keep the positions of the whole population every time the best
-        value is recorded, for plots of the search in two dimensions. Each
+        Also keep the positions of the whole population at every recorded
+        iteration, as they are at its start, for plots of the search in two
+        dimensions. The first record is the initial population. Each
         record copies the population to the host, which waits for the
         device, and the result holds ``pop_size * dim`` numbers per record;
         leave it off for timing runs and large problems.
@@ -223,11 +224,14 @@ class Optimizer(abc.ABC):
             )
         self._ensure_started()
         start = time.perf_counter()
+        recording = self._iteration % self._history_every == 0
+        if recording and self._record_trajectory:
+            # Before the update: these are the positions this iteration
+            # evaluates, and for iteration 0 the initial population.
+            self._snapshot()
         self._advance(self._iteration)
-        if self._iteration % self._history_every == 0:
+        if recording:
             self._record()
-            if self._record_trajectory:
-                self._snapshot()
         self._iteration += 1
         self._elapsed += time.perf_counter() - start
         if self._iteration == self._max_iter:

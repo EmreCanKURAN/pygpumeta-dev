@@ -95,3 +95,25 @@ def test_kernel_algorithms_record_the_device_population(device, algorithm):  # n
 def test_record_trajectory_must_be_a_bool():
     with pytest.raises(TypeError, match="record_trajectory must be True or False, got 1"):
         pygpumeta.GWO("sphere", dim=2, record_trajectory=1)
+
+
+def test_first_record_is_the_initial_population_and_the_last_the_final_one():
+    opt = pygpumeta.PSO(
+        sphere, (-3.0, 3.0), dim=2, pop_size=12, max_iter=10, mode="host", selection="native",
+        record_trajectory=True,
+    )  # fmt: skip
+    opt._ensure_started()
+    initial = opt._x.copy()
+    result = opt.run()
+    assert np.array_equal(result.trajectory[0], initial)
+    assert np.array_equal(result.trajectory[-1], opt._x)
+    # Drawn uniformly from the box: no clustering around the best position.
+    assert np.ptp(result.trajectory[0], axis=0).min() > 3.0
+
+
+def test_records_are_the_populations_behind_the_history():
+    # PSO evaluates the population it holds at the start of an iteration, so
+    # the best value recorded for iteration k is the best over records 0..k.
+    result = run("pso", max_iter=25, record_trajectory=True)
+    best_of_record = np.array([sphere(record).min() for record in result.trajectory])
+    assert np.array_equal(np.minimum.accumulate(best_of_record), result.history)

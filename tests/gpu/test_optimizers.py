@@ -264,3 +264,24 @@ def test_trajectory_recording_does_not_change_the_run(alg):
     # of the run is at most the best value among its positions.
     final = benchmarks.evaluate("rastrigin", recorded.trajectory[-1])
     assert recorded.fun <= final.min() + 1e-9
+
+
+@pytest.mark.parametrize("alg", ["GWO", "WOA", "SCA", "SSA", "PSO"])
+def test_trajectory_records_are_the_populations_behind_the_history(alg):
+    # These algorithms evaluate the population they hold at the start of an
+    # iteration, so the best value recorded for iteration k is the best over
+    # records 0..k, and the first record is the initial population.
+    result = pygpumeta.minimize(
+        "rastrigin", dim=2, algorithm=alg.lower(), selection="native", pop_size=100,
+        max_iter=20, seed=3, record_trajectory=True,
+    )  # fmt: skip
+    best_of_record = np.array(
+        [benchmarks.evaluate("rastrigin", record).min() for record in result.trajectory]
+    )
+    # Tolerance: device and NumPy evaluate two terms with different libm.
+    assert np.minimum.accumulate(best_of_record) == pytest.approx(
+        result.history, rel=1e-9, abs=1e-12
+    )
+    lo, hi = benchmarks.info("rastrigin").bounds
+    # Uniform over the box, not yet drawn towards the best position.
+    assert np.ptp(result.trajectory[0], axis=0).min() > 0.9 * (hi - lo)

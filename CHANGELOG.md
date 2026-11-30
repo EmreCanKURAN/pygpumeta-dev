@@ -6,6 +6,15 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-11-30
+
+### Fixed
+
+- `OptimizeResult.trajectory` holds the population at the start of each
+  recorded iteration, so its first record is the initial population and
+  record `k` is what the optimizer evaluated for `history[k]`. In 0.2.0,
+  which was not published to PyPI, each record was taken one update later.
+
 ## [0.2.0] - 2026-11-30
 
 ### Added

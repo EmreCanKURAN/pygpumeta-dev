@@ -63,10 +63,12 @@ class OptimizeResult:
     history_every : int
         Interval, in iterations, between the entries of ``history``.
     trajectory : numpy.ndarray or None
-        Positions of the whole population at every entry of ``history``,
-        shape ``(len(history), pop_size, dim)``, inside the bounds and with
-        integer and categorical variables decoded. None unless the run was
-        started with ``record_trajectory=True``.
+        Positions of the whole population at the start of every recorded
+        iteration, one record per entry of ``history``: the first is the
+        initial population, the last the final one. Shape
+        ``(len(history), pop_size, dim)``, inside the bounds and with integer
+        and categorical variables decoded. None unless the run was started
+        with ``record_trajectory=True``.
 
     Notes
     -----
