@@ -6,6 +6,27 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
+### Added
+
+- `pygpumeta.viz`, an optional plotting module installed with
+  `pip install "pygpumeta[viz]"`: `plot_convergence` (one run, several
+  seeds with a median and quartile band, or several algorithms),
+  `plot_comparison` (box plots of final values) and `plot_swarm_2d`
+  (contours of a two-dimensional objective with the population). Every
+  function accepts an `ax`, returns `(fig, ax)` and never shows the figure.
+- `OptimizeResult.plot_convergence`, a shorthand for the first of these.
+- `record_trajectory=True` keeps the positions of the population at every
+  record of the history, in `OptimizeResult.trajectory`. It is off by
+  default.
+- `OptimizeResult.history_iterations` and `OptimizeResult.history_every`
+  give the iteration of every entry of the history.
+
+### Fixed
+
+- Spelling of an author name in the solar cell example.
+
 ## [0.1.1] - 2026-11-23
 
 ### Changed
